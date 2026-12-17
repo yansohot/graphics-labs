@@ -1,0 +1,23 @@
+name: Java build
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Compile application
+        run: mkdir -p out && javac -encoding UTF-8 -d out src/main/java/graphicslabs/GraphicsLabsApp.java
+      - name: Measure raster algorithms
+        run: java -Djava.awt.headless=true -cp out graphicslabs.GraphicsLabsApp --benchmark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graphics-labs-variant-1-classes
+          path: out/
